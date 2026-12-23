@@ -1,0 +1,4 @@
+# 双开关配置包
+# 两路继电器输出 (GPIO32, GPIO46) 已在 hardware.yaml 中定义 (relay1, relay2)
+# 这里只保留 UI 同步逻辑，由 lvgl.yaml 中的 1s 定时器统一处理
+# ESPHome 会自动将 relay1/relay2 暴露为 HA switch 实体，无需额外同步配置
