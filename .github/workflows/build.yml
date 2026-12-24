@@ -1,101 +1,53 @@
-# GitHub Actions 工作流：ESPHome 在线编译
-# 触发方式：手动触发 或 推送到 main 分支
-# 
-# 配置要求：
-# 1. GitHub 仓库 Settings > Secrets and variables > Actions 中添加以下 Secrets：
-#    - WIFI_SSID: WiFi 名称
-#    - WIFI_PASSWORD: WiFi 密码
-#    - FALLBACK_AP_PASSWORD: 热点备用密码
-#    - API_ENCRYPTION_KEY: ESPHome API 加密密钥 (32字符十六进制)
-#    - OTA_PASSWORD: OTA 更新密码
-# 2. 推送代码或手动触发 workflow 即可编译
-# 3. 编译产物在 Actions Artifacts 中下载 (保留 30 天)
-
 name: Build ESPHome HA-XS01
 
 on:
-  workflow_dispatch:  # 手动触发（推荐）
+  workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'ha-xs01.yaml'
-      - 'packages/**'
-      - 'components/**'
-      - 'fonts/**'
 
 jobs:
   compile-esphome:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      # 步骤1：拉取仓库代码
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: 拉取仓库代码
+        uses: actions/checkout@v6
 
-      # 步骤2：配置 Python 环境
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: 配置 Python 环境
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-          cache: 'pip'
 
-      # 步骤3：安装 ESPHome
-      - name: Install ESPHome
+      - name: 安装 ESPHome
         run: |
           python -m pip install --upgrade pip
           pip install esphome
 
-      # 步骤4：动态生成 secrets.yaml (仅需 WIFI_SSID 和 WIFI_PASSWORD)
       - name: Generate secrets.yaml
         run: |
           cat > secrets.yaml <<EOF
           wifi_ssid: "${{ secrets.WIFI_SSID }}"
           wifi_password: "${{ secrets.WIFI_PASSWORD }}"
           EOF
-          echo "secrets.yaml generated"
 
-      # 步骤5：编译固件
-      - name: Compile firmware
+      - name: 编译固件
         run: |
-          # 编译固件，生成 bin 文件
           esphome compile ha-xs01.yaml
 
-      # 步骤6：动态查找编译产物
-      - name: Find firmware artifacts
+      - name: 动态查找 firmware.bin
         id: find_fw
         run: |
-          SEARCH_ROOT=".esphome/build/ha-xs01-control-panel"
+          SEARCH_ROOT=".esphome/build"
           OTA=$(find "$SEARCH_ROOT" -name "firmware.ota.bin" | head -n 1)
           FACTORY=$(find "$SEARCH_ROOT" -name "firmware.factory.bin" | head -n 1)
 
           echo "OTA=$OTA" >> $GITHUB_OUTPUT
           echo "FACTORY=$FACTORY" >> $GITHUB_OUTPUT
-          
-          echo "Found OTA: $OTA"
-          echo "Found FACTORY: $FACTORY"
 
-      # 步骤7：上传固件到 Artifacts
-      - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v4
+      - name: 上传固件到 Artifacts
+        uses: actions/upload-artifact@v7
         with:
-          name: ha-xs01-firmware-${{ github.sha }}
+          name: esphome-${{ github.sha }}
           path: |
             ${{ steps.find_fw.outputs.OTA }}
             ${{ steps.find_fw.outputs.FACTORY }}
-            ha-xs01.yaml
-            packages/
-            components/
-            fonts/
           retention-days: 30
-
-      # 步骤8：创建 Release (仅当是 tag 推送时)
-      - name: Create Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            ${{ steps.find_fw.outputs.OTA }}
-            ${{ steps.find_fw.outputs.FACTORY }}
-          generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
