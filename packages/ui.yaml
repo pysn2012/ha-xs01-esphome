@@ -280,15 +280,430 @@ lvgl:
                   bg_color: 0x444444
                   bg_opa: COVER
             on_click:
-              - lambda: ESP_LOGI("ui", "message button pressed (v0.4 wires this up)");
+              - script.execute: open_list
             pressed:
               bg_color: 0x343434
+
+        # ===== 弹窗遮罩（全屏，含大卡片）=====
+        - obj:
+            id: modal_overlay
+            x: 0
+            y: 0
+            width: 720
+            height: 720
+            radius: 0
+            border_width: 0
+            pad_all: 0
+            bg_color: 0x000000
+            bg_opa: 60%
+            shadow_width: 0
+            scrollable: false
+            hidden: true
+            widgets:
+              - obj:
+                  id: modal_card
+                  align: CENTER
+                  width: 600
+                  height: 460
+                  radius: 28
+                  border_width: 0
+                  pad_all: 0
+                  bg_color: 0x2A2A2A
+                  bg_opa: COVER
+                  shadow_width: 0
+                  scrollable: false
+                  widgets:
+                    - obj:
+                        id: modal_accent
+                        x: 40
+                        y: 0
+                        width: 520
+                        height: 6
+                        radius: 3
+                        bg_color: 0x4FC3F7
+                        bg_opa: COVER
+                    - label:
+                        id: modal_type_icon
+                        x: 32
+                        y: 32
+                        align: TOP_LEFT
+                        text: "\U000F017A"
+                        text_font: font_icons_32
+                        text_color: 0x4FC3F7
+                    - label:
+                        id: modal_title
+                        x: 78
+                        y: 32
+                        align: TOP_LEFT
+                        text: "家庭留言"
+                        text_font: font_ui
+                        text_color: 0xFFFFFF
+                    - button:
+                        id: modal_close_btn
+                        align: TOP_RIGHT
+                        x: -24
+                        y: 24
+                        width: 56
+                        height: 56
+                        radius: 28
+                        border_width: 0
+                        pad_all: 0
+                        bg_color: 0x3A3A3A
+                        bg_opa: COVER
+                        shadow_width: 0
+                        scrollable: false
+                        widgets:
+                          - label:
+                              align: CENTER
+                              text: "\U000F0156"
+                              text_font: font_icons_32
+                              text_color: 0xCCCCCC
+                        on_click:
+                          - script.execute: close_all
+                        pressed:
+                          bg_color: 0x4A4A4A
+                    - obj:
+                        x: 32
+                        y: 90
+                        width: 536
+                        height: 2
+                        bg_color: 0x444444
+                        bg_opa: COVER
+                    - label:
+                        id: modal_content
+                        x: 32
+                        y: 110
+                        align: TOP_LEFT
+                        width: 536
+                        text: ""
+                        text_font: font_ui
+                        text_color: 0xE8E8E8
+                        long_mode: WRAP
+                    - label:
+                        id: modal_time
+                        align: BOTTOM_LEFT
+                        x: 32
+                        y: -26
+                        text: ""
+                        text_font: font_ui
+                        text_color: 0x888888
+                    - label:
+                        id: modal_type_text
+                        align: BOTTOM_RIGHT
+                        x: -32
+                        y: -26
+                        text: "留言"
+                        text_font: font_ui
+                        text_color: 0x4FC3F7
+
+        # ===== 消息历史列表遮罩 =====
+        - obj:
+            id: list_overlay
+            x: 0
+            y: 0
+            width: 720
+            height: 720
+            radius: 0
+            border_width: 0
+            pad_all: 0
+            bg_color: 0x000000
+            bg_opa: 60%
+            shadow_width: 0
+            scrollable: false
+            hidden: true
+            widgets:
+              - obj:
+                  id: list_card
+                  align: CENTER
+                  width: 600
+                  height: 600
+                  radius: 28
+                  border_width: 0
+                  pad_all: 0
+                  bg_color: 0x2A2A2A
+                  bg_opa: COVER
+                  shadow_width: 0
+                  scrollable: false
+                  widgets:
+                    - label:
+                        x: 32
+                        y: 34
+                        align: TOP_LEFT
+                        text: "消息记录"
+                        text_font: font_ui
+                        text_color: 0xFFFFFF
+                    - button:
+                        align: TOP_RIGHT
+                        x: -24
+                        y: 24
+                        width: 56
+                        height: 56
+                        radius: 28
+                        border_width: 0
+                        pad_all: 0
+                        bg_color: 0x3A3A3A
+                        bg_opa: COVER
+                        shadow_width: 0
+                        scrollable: false
+                        widgets:
+                          - label:
+                              align: CENTER
+                              text: "\U000F0156"
+                              text_font: font_icons_32
+                              text_color: 0xCCCCCC
+                        on_click:
+                          - script.execute: close_all
+                        pressed:
+                          bg_color: 0x4A4A4A
+                    - label:
+                        id: msg_empty_label
+                        align: CENTER
+                        text: "暂无消息"
+                        text_font: font_ui
+                        text_color: 0x888888
+                    # 最近 5 条（0 = 最新）
+                    - button:
+                        id: msg_item_0
+                        x: 32
+                        y: 96
+                        width: 536
+                        height: 88
+                        radius: 16
+                        border_width: 0
+                        pad_all: 0
+                        bg_color: 0x343434
+                        bg_opa: COVER
+                        shadow_width: 0
+                        scrollable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: msg_icon_0
+                              align: LEFT_MID
+                              x: 18
+                              text: "\U000F017A"
+                              text_font: font_icons_32
+                              text_color: 0x4FC3F7
+                          - label:
+                              id: msg_title_0
+                              align: LEFT_MID
+                              x: 64
+                              y: -14
+                              width: 430
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0xE8E8E8
+                              long_mode: DOT
+                          - label:
+                              id: msg_time_0
+                              align: LEFT_MID
+                              x: 64
+                              y: 18
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0x888888
+                        on_click:
+                          - script.execute:
+                              id: show_card
+                              idx: 0
+                        pressed:
+                          bg_color: 0x3E3E3E
+                    - button:
+                        id: msg_item_1
+                        x: 32
+                        y: 192
+                        width: 536
+                        height: 88
+                        radius: 16
+                        border_width: 0
+                        pad_all: 0
+                        bg_color: 0x343434
+                        bg_opa: COVER
+                        shadow_width: 0
+                        scrollable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: msg_icon_1
+                              align: LEFT_MID
+                              x: 18
+                              text: "\U000F017A"
+                              text_font: font_icons_32
+                              text_color: 0x4FC3F7
+                          - label:
+                              id: msg_title_1
+                              align: LEFT_MID
+                              x: 64
+                              y: -14
+                              width: 430
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0xE8E8E8
+                              long_mode: DOT
+                          - label:
+                              id: msg_time_1
+                              align: LEFT_MID
+                              x: 64
+                              y: 18
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0x888888
+                        on_click:
+                          - script.execute:
+                              id: show_card
+                              idx: 1
+                        pressed:
+                          bg_color: 0x3E3E3E
+                    - button:
+                        id: msg_item_2
+                        x: 32
+                        y: 288
+                        width: 536
+                        height: 88
+                        radius: 16
+                        border_width: 0
+                        pad_all: 0
+                        bg_color: 0x343434
+                        bg_opa: COVER
+                        shadow_width: 0
+                        scrollable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: msg_icon_2
+                              align: LEFT_MID
+                              x: 18
+                              text: "\U000F017A"
+                              text_font: font_icons_32
+                              text_color: 0x4FC3F7
+                          - label:
+                              id: msg_title_2
+                              align: LEFT_MID
+                              x: 64
+                              y: -14
+                              width: 430
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0xE8E8E8
+                              long_mode: DOT
+                          - label:
+                              id: msg_time_2
+                              align: LEFT_MID
+                              x: 64
+                              y: 18
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0x888888
+                        on_click:
+                          - script.execute:
+                              id: show_card
+                              idx: 2
+                        pressed:
+                          bg_color: 0x3E3E3E
+                    - button:
+                        id: msg_item_3
+                        x: 32
+                        y: 384
+                        width: 536
+                        height: 88
+                        radius: 16
+                        border_width: 0
+                        pad_all: 0
+                        bg_color: 0x343434
+                        bg_opa: COVER
+                        shadow_width: 0
+                        scrollable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: msg_icon_3
+                              align: LEFT_MID
+                              x: 18
+                              text: "\U000F017A"
+                              text_font: font_icons_32
+                              text_color: 0x4FC3F7
+                          - label:
+                              id: msg_title_3
+                              align: LEFT_MID
+                              x: 64
+                              y: -14
+                              width: 430
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0xE8E8E8
+                              long_mode: DOT
+                          - label:
+                              id: msg_time_3
+                              align: LEFT_MID
+                              x: 64
+                              y: 18
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0x888888
+                        on_click:
+                          - script.execute:
+                              id: show_card
+                              idx: 3
+                        pressed:
+                          bg_color: 0x3E3E3E
+                    - button:
+                        id: msg_item_4
+                        x: 32
+                        y: 480
+                        width: 536
+                        height: 88
+                        radius: 16
+                        border_width: 0
+                        pad_all: 0
+                        bg_color: 0x343434
+                        bg_opa: COVER
+                        shadow_width: 0
+                        scrollable: false
+                        hidden: true
+                        widgets:
+                          - label:
+                              id: msg_icon_4
+                              align: LEFT_MID
+                              x: 18
+                              text: "\U000F017A"
+                              text_font: font_icons_32
+                              text_color: 0x4FC3F7
+                          - label:
+                              id: msg_title_4
+                              align: LEFT_MID
+                              x: 64
+                              y: -14
+                              width: 430
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0xE8E8E8
+                              long_mode: DOT
+                          - label:
+                              id: msg_time_4
+                              align: LEFT_MID
+                              x: 64
+                              y: 18
+                              text: ""
+                              text_font: font_ui
+                              text_color: 0x888888
+                        on_click:
+                          - script.execute:
+                              id: show_card
+                              idx: 4
+                        pressed:
+                          bg_color: 0x3E3E3E
 
 # 每秒刷新：时间 / 日期 / WiFi 图标
 interval:
   - interval: 1s
     then:
       - lambda: |-
+          // 首次初始化：从 NVS 载入留言历史，刷新角标与列表
+          static bool mb_inited = false;
+          if (!mb_inited && id(message_count_label)) {
+            mb_inited = true;
+            id(refresh_ui).execute();
+          }
           // WiFi 图标
           if (id(wifi_icon)) {
             bool up = id(wifi_up);

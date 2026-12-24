@@ -38,6 +38,8 @@ font:
       - "\U000F036C" # microphone（语音：聆听）
       - "\U000F0A39" # cloud-question（语音：思考）
       - "\U000F05CB" # account-voice（语音：回复）
+      - "\U000F017A" # comment（留言）
+      - "\U000F09D3" # calendar-star（日程）
 
   # 卡片图标 (48px)：开关 / 消息
   - file: "fonts/materialdesignicons-webfont.ttf"

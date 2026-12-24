@@ -1,0 +1,78 @@
+# 留言 / 日程 看板逻辑
+# 数据层在 message_board.h（NVS 环形保存最近 5 条）
+# 交互：HA 调 show_message / show_schedule -> 弹卡片；点主界面「消息」卡 -> 列表 -> 点某条看卡片
+
+script:
+  # 刷新角标 + 历史列表行
+  - id: refresh_ui
+    then:
+      - lambda: |-
+          mb::load();
+          if (id(message_count_label)) {
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%d 条", mb::msg_count);
+            lv_label_set_text(id(message_count_label), buf);
+          }
+          lv_obj_t *rows[5] = {id(msg_item_0), id(msg_item_1), id(msg_item_2), id(msg_item_3), id(msg_item_4)};
+          lv_obj_t *icons[5] = {id(msg_icon_0), id(msg_icon_1), id(msg_icon_2), id(msg_icon_3), id(msg_icon_4)};
+          lv_obj_t *titles[5] = {id(msg_title_0), id(msg_title_1), id(msg_title_2), id(msg_title_3), id(msg_title_4)};
+          lv_obj_t *times[5] = {id(msg_time_0), id(msg_time_1), id(msg_time_2), id(msg_time_3), id(msg_time_4)};
+          for (int i = 0; i < 5; i++) {
+            if (!rows[i]) continue;
+            if (i < mb::msg_count) {
+              const auto &m = mb::msgs[i];
+              bool sched = m.type == 's';
+              lv_label_set_text(icons[i], sched ? "\U000F09D3" : "\U000F017A");
+              lv_obj_set_style_text_color(icons[i], lv_color_hex(mb::msg_color(m)), 0);
+              lv_label_set_text(titles[i], m.title.c_str());
+              lv_label_set_text(times[i], m.time.c_str());
+              lv_obj_remove_flag(rows[i], LV_OBJ_FLAG_HIDDEN);
+            } else {
+              lv_obj_add_flag(rows[i], LV_OBJ_FLAG_HIDDEN);
+            }
+          }
+          if (id(msg_empty_label)) {
+            if (mb::msg_count == 0) {
+              lv_obj_remove_flag(id(msg_empty_label), LV_OBJ_FLAG_HIDDEN);
+            } else {
+              lv_obj_add_flag(id(msg_empty_label), LV_OBJ_FLAG_HIDDEN);
+            }
+          }
+
+  # 显示第 idx 条消息的大卡片
+  - id: show_card
+    parameters:
+      idx: int
+    then:
+      - lambda: |-
+          mb::load();
+          if (!id(modal_overlay) || idx < 0 || idx >= mb::msg_count) return;
+          const auto &m = mb::msgs[idx];
+          bool sched = m.type == 's';
+          uint32_t color = mb::msg_color(m);
+          lv_label_set_text(id(modal_type_icon), sched ? "\U000F09D3" : "\U000F017A");
+          lv_obj_set_style_text_color(id(modal_type_icon), lv_color_hex(color), 0);
+          lv_label_set_text(id(modal_title), m.title.c_str());
+          lv_label_set_text(id(modal_content), m.content.c_str());
+          lv_label_set_text(id(modal_time), m.time.c_str());
+          lv_label_set_text(id(modal_type_text), sched ? "日程" : "留言");
+          lv_obj_set_style_text_color(id(modal_type_text), lv_color_hex(color), 0);
+          lv_obj_set_style_bg_color(id(modal_accent), lv_color_hex(color), 0);
+          lv_obj_add_flag(id(list_overlay), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_remove_flag(id(modal_overlay), LV_OBJ_FLAG_HIDDEN);
+
+  # 打开历史列表
+  - id: open_list
+    then:
+      - script.execute: refresh_ui
+      - lambda: |-
+          if (!id(list_overlay)) return;
+          lv_obj_add_flag(id(modal_overlay), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_remove_flag(id(list_overlay), LV_OBJ_FLAG_HIDDEN);
+
+  # 关闭所有弹层
+  - id: close_all
+    then:
+      - lambda: |-
+          if (id(modal_overlay)) lv_obj_add_flag(id(modal_overlay), LV_OBJ_FLAG_HIDDEN);
+          if (id(list_overlay)) lv_obj_add_flag(id(list_overlay), LV_OBJ_FLAG_HIDDEN);

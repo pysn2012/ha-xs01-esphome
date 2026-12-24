@@ -9,6 +9,7 @@ substitutions:
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
+  includes: [message_board.h]
   min_version: 2026.12.1
 
 esp32:
@@ -47,8 +48,57 @@ logger:
   baud_rate: 115200
 
 # 局域网内使用，不加密
+# 留言 / 日程：由 HA 自动化调用
+#   esphome.ha_xs01_control_panel_show_message  (title 可选, content 必填, color 可选 "#RRGGBB")
+#   esphome.ha_xs01_control_panel_show_schedule (title 可选, content 必填, color 可选 "#RRGGBB")
 api:
   reboot_timeout: 0s
+  actions:
+    - action: show_message
+      variables:
+        title:
+          type: string
+          default: "家庭留言"
+        content:
+          type: string
+          required: true
+        color:
+          type: string
+          default: ""
+      then:
+        - lambda: |-
+            mb::load();
+            std::string t;
+            auto now = id(panel_time).now();
+            if (now.is_valid()) t = now.strftime("%Y-%m-%d %H:%M");
+            mb::add('m', title, content, color, t);
+        - script.execute: refresh_ui
+        - script.execute:
+            id: show_card
+            idx: 0
+
+    - action: show_schedule
+      variables:
+        title:
+          type: string
+          default: "日程提醒"
+        content:
+          type: string
+          required: true
+        color:
+          type: string
+          default: ""
+      then:
+        - lambda: |-
+            mb::load();
+            std::string t;
+            auto now = id(panel_time).now();
+            if (now.is_valid()) t = now.strftime("%Y-%m-%d %H:%M");
+            mb::add('s', title, content, color, t);
+        - script.execute: refresh_ui
+        - script.execute:
+            id: show_card
+            idx: 0
 
 ota:
   - platform: esphome
@@ -81,4 +131,5 @@ packages:
   fonts: !include packages/fonts.yaml
   time: !include packages/time.yaml
   weather: !include packages/weather.yaml
+  message: !include packages/message.yaml
   ui: !include packages/ui.yaml
