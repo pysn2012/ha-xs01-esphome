@@ -1,78 +1,74 @@
-# HA-XS01 家庭中控 - ESPHome 主配置文件
-# 版本: v0.1 (模块化包管理)
-# 
-# 使用方法：
-# 1. 将此文件放入 ESPHome 配置目录
-# 2. GitHub Actions 会自动从 Secrets 读取密钥编译
-# 3. 或本地编译: esphome run ha-xs01.yaml --device /dev/ttyUSB0
-#
-# 目录结构：
-# .
-# ├── ha-xs01.yaml              # 本文件 (主入口)
-# ├── packages/                 # 模块化配置包
-# │   ├── fonts.yaml            # 字体配置
-# │   ├── hardware.yaml         # 硬件驱动
-# │   ├── time.yaml             # 时间同步
-# │   ├── weather.yaml          # 天气数据
-# │   ├── switches.yaml         # 双开关
-# │   ├── voice.yaml            # 语音助手
-# │   ├── lvgl.yaml             # LVGL UI
-# │   └── script.yaml           # 脚本定义
-# ├── components/               # 外部组件
-# │   └── chsc5448/             # 触摸驱动
-# └── fonts/                    # 本地字体文件
-#     └── materialdesignicons-webfont.ttf
+# HA-XS01 家庭中控 (ESP32-P4 + ESP32-C6)
+# 主配置：基础/网络 + 引入 packages
+# 版本: v0.2
 
-# ========== 基础配置 ==========
-esphome:
-  name: ha-xs01-control-panel
+substitutions:
+  device_name: ha-xs01-control-panel
   friendly_name: "HA-XS01 家庭中控"
-  min_version: 2026.4.0
-  project:
-    name: "custom.ha-xs01"
-    version: "0.1.0"
 
-# ========== ESPHome API Services (留言板/日程核心) ==========
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.1
+
+esp32:
+  board: esp32-p4_r3-evboard
+  flash_size: 32MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP_MAIN_TASK_STACK_SIZE: "16384"
+    advanced:
+      include_builtin_idf_components: [tcp_transport]
+      enable_idf_experimental_features: true
+
+psram:
+  mode: hex
+  speed: 200MHz
+
+esp_ldo:
+  # MIPI-DSI PHY 需要 2.5V；LDO4 3.3V 由 DSI 驱动内部申请，无需在此配置
+  - channel: 3
+    voltage: 2.5V
+
+esp32_hosted:
+  variant: ESP32C6
+  cmd_pin: GPIO19
+  clk_pin: GPIO18
+  reset_pin: GPIO54
+  d0_pin: GPIO14
+  d1_pin: GPIO15
+  d2_pin: GPIO16
+  d3_pin: GPIO17
+
+logger:
+  level: INFO
+  hardware_uart: UART0
+  baud_rate: 115200
+
+# 局域网内使用，不加密
 api:
-  services:
-    # 服务 1: 显示留言
-    - service: show_message
-      variables:
-        title: string
-        content: string
-        color: string
-        auto_close: int
-      then:
-        - script.execute: show_message_card
-          title: !lambda return title;
-          content: !lambda return content;
-          type: "message"
-          color: !lambda return color;
-          auto_close: !lambda return auto_close;
-    
-    # 服务 2: 显示日程
-    - service: show_schedule
-      variables:
-        title: string
-        content: string
-        color: string
-        auto_close: int
-      then:
-        - script.execute: show_message_card
-          title: !lambda return title;
-          content: !lambda return content;
-          type: "schedule"
-          color: !lambda return color;
-          auto_close: !lambda return auto_close;
+  reboot_timeout: 0s
 
-# ========== 引入模块化配置包 ==========
-# ESPHome 支持 packages 引入，自动合并配置
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "HA-XS01-CN"
+
+captive_portal:
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [chsc5448]
+
 packages:
-  fonts: !include packages/fonts.yaml
   hardware: !include packages/hardware.yaml
+  fonts: !include packages/fonts.yaml
   time: !include packages/time.yaml
-  weather: !include packages/weather.yaml
-  switches: !include packages/switches.yaml
-  voice: !include packages/voice.yaml
-  lvgl: !include packages/lvgl.yaml
-  script: !include packages/script.yaml
+  ui: !include packages/ui.yaml

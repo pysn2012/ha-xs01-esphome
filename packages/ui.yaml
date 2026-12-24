@@ -1,0 +1,16 @@
+# UI 包：v0.2 仅验证屏幕/字体/触摸可用性，v0.3 起替换为完整主页面
+
+lvgl:
+  displays: main_display
+  touchscreens: main_touch
+  log_level: WARN
+  bg_color: 0x1E1E1E
+  pages:
+    - id: main_page
+      widgets:
+        - label:
+            id: boot_title
+            align: CENTER
+            text: "HA-XS01 家庭中控"
+            text_font: font_ui
+            text_color: 0xFFFFFF

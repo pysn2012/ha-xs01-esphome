@@ -1,11 +1,5 @@
-# 时间同步配置包
-# 使用 SNTP 网络时间协议同步时间，时区 Asia/Shanghai
-
+# 时间包：使用 Home Assistant 下发的时间（不启用 SNTP）
 time:
-  - platform: sntp
+  - platform: homeassistant
     id: panel_time
     timezone: Asia/Shanghai
-    servers: [ntp.aliyun.com, time.windows.com, 0.pool.ntp.org]
-    on_time_sync:
-      - lambda: |-
-          ESP_LOGI("time", "SNTP time synchronized");
