@@ -1,0 +1,87 @@
+# 天气包：订阅 HA weather.xiamen 实体属性
+# 显示：天气图标 + 温度 + 湿度 + 体感 + 气压
+
+sensor:
+  - platform: homeassistant
+    id: weather_temperature
+    entity_id: weather.xiamen
+    attribute: temperature
+    on_value:
+      - lambda: |-
+          if (!id(weather_temp)) return;
+          char buf[24];
+          snprintf(buf, sizeof(buf), "%d℃", (int) lroundf(x));
+          lv_label_set_text(id(weather_temp), buf);
+
+  - platform: homeassistant
+    id: weather_humidity
+    entity_id: weather.xiamen
+    attribute: humidity
+    on_value:
+      - lambda: |-
+          if (!id(weather_humidity_label)) return;
+          char buf[24];
+          snprintf(buf, sizeof(buf), "%d%%", (int) lroundf(x));
+          lv_label_set_text(id(weather_humidity_label), buf);
+
+  - platform: homeassistant
+    id: weather_feels_like
+    entity_id: weather.xiamen
+    attribute: apparent_temperature
+    on_value:
+      - lambda: |-
+          if (!id(weather_feels_label)) return;
+          char buf[24];
+          snprintf(buf, sizeof(buf), "%d℃", (int) lroundf(x));
+          lv_label_set_text(id(weather_feels_label), buf);
+
+  - platform: homeassistant
+    id: weather_pressure
+    entity_id: weather.xiamen
+    attribute: pressure
+    on_value:
+      - lambda: |-
+          if (!id(weather_pressure_label)) return;
+          char buf[24];
+          snprintf(buf, sizeof(buf), "%d hPa", (int) lroundf(x));
+          lv_label_set_text(id(weather_pressure_label), buf);
+
+text_sensor:
+  - platform: homeassistant
+    id: weather_condition
+    entity_id: weather.xiamen
+    attribute: condition
+    on_value:
+      - lambda: |-
+          if (!id(weather_icon)) return;
+          const char *icon = "\U000F0590";  // weather-cloudy 默认
+          uint32_t color = 0x90A4AE;
+          if (x == "sunny") {
+            icon = "\U000F0599"; color = 0xFFB300;
+          } else if (x == "clear-night") {
+            icon = "\U000F0594"; color = 0x90A4AE;
+          } else if (x == "partlycloudy") {
+            icon = "\U000F0595"; color = 0xFFB300;
+          } else if (x == "cloudy") {
+            icon = "\U000F0590"; color = 0x90A4AE;
+          } else if (x == "rainy") {
+            icon = "\U000F0597"; color = 0x4FC3F7;
+          } else if (x == "pouring") {
+            icon = "\U000F0596"; color = 0x4FC3F7;
+          } else if (x == "snowy") {
+            icon = "\U000F0598"; color = 0xE1F5FE;
+          } else if (x == "snowy-rainy") {
+            icon = "\U000F067F"; color = 0x81D4FA;
+          } else if (x == "fog") {
+            icon = "\U000F0591"; color = 0xBDBDBD;
+          } else if (x == "windy") {
+            icon = "\U000F059D"; color = 0x66BB6A;
+          } else if (x == "hazy") {
+            icon = "\U000F0F30"; color = 0xA1887F;
+          } else if (x == "lightning") {
+            icon = "\U000F0593"; color = 0xFFD600;
+          } else if (x == "lightning-rainy") {
+            icon = "\U000F067E"; color = 0xFFD600;
+          }
+          lv_label_set_text(id(weather_icon), icon);
+          lv_obj_set_style_text_color(id(weather_icon), lv_color_hex(color), 0);

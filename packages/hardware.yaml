@@ -33,11 +33,27 @@ switch:
     name: "本机开关 1"
     pin: GPIO32
     restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          if (!id(switch1_icon)) return;
+          lv_label_set_text(id(switch1_icon), x ? "\U000F0521" : "\U000F0522");
+          lv_label_set_text(id(switch1_state), x ? "已开启" : "已关闭");
+          lv_obj_set_style_text_color(id(switch1_icon), lv_color_hex(x ? 0x4CAF50 : 0x888888), 0);
+          lv_obj_set_style_text_color(id(switch1_state), lv_color_hex(x ? 0x4CAF50 : 0x888888), 0);
+          lv_obj_set_style_bg_color(id(switch1_bar), lv_color_hex(x ? 0x4CAF50 : 0x444444), 0);
   - platform: gpio
     id: relay2
     name: "本机开关 2"
     pin: GPIO46
     restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          if (!id(switch2_icon)) return;
+          lv_label_set_text(id(switch2_icon), x ? "\U000F0521" : "\U000F0522");
+          lv_label_set_text(id(switch2_state), x ? "已开启" : "已关闭");
+          lv_obj_set_style_text_color(id(switch2_icon), lv_color_hex(x ? 0x4CAF50 : 0x888888), 0);
+          lv_obj_set_style_text_color(id(switch2_state), lv_color_hex(x ? 0x4CAF50 : 0x888888), 0);
+          lv_obj_set_style_bg_color(id(switch2_bar), lv_color_hex(x ? 0x4CAF50 : 0x444444), 0);
 
 display:
   - platform: mipi_dsi

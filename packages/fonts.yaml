@@ -1,6 +1,7 @@
 # 字体包：本地字体，离线可用（不使用 gfonts）
 # 中文：Noto Sans SC Regular（由 Windows 自带 NotoSansSC-VF.ttf 生成 wght=400 静态子集，OFL 许可）
 # 图标：Material Design Icons（与 tab5 同一份 materialdesignicons-webfont.ttf）
+# 注意：所有 MDI 码点均已用 fontTools 从本字体文件实测，不是凭记忆写的
 
 font:
   - file: "fonts/NotoSansSC-Regular.ttf"
@@ -15,6 +16,13 @@ font:
     bpp: 4
     glyphs: "0123456789:-."
 
+  - file: "fonts/NotoSansSC-Regular.ttf"
+    id: font_weather_temp
+    size: 56
+    bpp: 4
+    glyphs: "0123456789.-℃°"
+
+  # 小图标 (32px)：WiFi / 语音状态 / 天气指标 / 关闭
   - file: "fonts/materialdesignicons-webfont.ttf"
     id: font_icons_32
     size: 32
@@ -22,5 +30,41 @@ font:
     glyphs:
       - "\U000F05A9" # wifi
       - "\U000F05AA" # wifi-off
-      - "\U000F050F" # comment
+      - "\U000F058E" # water-percent
+      - "\U000F050F" # thermometer
+      - "\U000F029A" # gauge
       - "\U000F0156" # close
+      - "\U000F01F5" # emoticon-happy-outline（语音：唤醒）
+      - "\U000F036C" # microphone（语音：聆听）
+      - "\U000F0A39" # cloud-question（语音：思考）
+      - "\U000F05CB" # account-voice（语音：回复）
+
+  # 卡片图标 (48px)：开关 / 消息
+  - file: "fonts/materialdesignicons-webfont.ttf"
+    id: font_icons_48
+    size: 48
+    bpp: 4
+    glyphs:
+      - "\U000F0521" # toggle-switch
+      - "\U000F0522" # toggle-switch-off
+      - "\U000F017A" # comment
+
+  # 大天气图标 (64px)
+  - file: "fonts/materialdesignicons-webfont.ttf"
+    id: font_icons_64
+    size: 64
+    bpp: 4
+    glyphs:
+      - "\U000F0599" # weather-sunny
+      - "\U000F0590" # weather-cloudy
+      - "\U000F0595" # weather-partly-cloudy
+      - "\U000F0597" # weather-rainy
+      - "\U000F0596" # weather-pouring
+      - "\U000F0598" # weather-snowy
+      - "\U000F067F" # weather-snowy-rainy
+      - "\U000F0591" # weather-fog
+      - "\U000F059D" # weather-windy
+      - "\U000F0F30" # weather-hazy
+      - "\U000F0593" # weather-lightning
+      - "\U000F067E" # weather-lightning-rainy
+      - "\U000F0594" # weather-night

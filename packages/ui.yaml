@@ -1,4 +1,7 @@
-# UI 包：v0.2 仅验证屏幕/字体/触摸可用性，v0.3 起替换为完整主页面
+# UI 包：v0.3 主页面（深色主题，720x720）
+# 顶部：日期 | 时间 + WiFi 图标 + 语音状态图标(占位, v0.5 启用)
+# 中部：天气卡片（天气图标 + 温度 + 湿度 + 体感 + 气压）
+# 底部：三张等宽卡片：开关 1 / 开关 2 / 消息
 
 lvgl:
   displays: main_display
@@ -7,10 +10,307 @@ lvgl:
   bg_color: 0x1E1E1E
   pages:
     - id: main_page
+      bg_color: 0x1E1E1E
+      bg_opa: COVER
       widgets:
+        # ===== 顶部栏 =====
         - label:
-            id: boot_title
-            align: CENTER
-            text: "HA-XS01 家庭中控"
+            id: date_label
+            x: 24
+            y: 34
+            align: TOP_LEFT
+            text: "等待时间同步"
             text_font: font_ui
+            text_color: 0xE0E0E0
+
+        - label:
+            id: time_label
+            x: -160
+            y: 0
+            align: TOP_RIGHT
+            text: "--:--"
+            text_font: font_clock
             text_color: 0xFFFFFF
+
+        - label:
+            id: wifi_icon
+            x: -92
+            y: 30
+            align: TOP_RIGHT
+            text: "\U000F05AA"
+            text_font: font_icons_32
+            text_color: 0x666666
+
+        # 语音助手状态图标：未唤醒不显示
+        - label:
+            id: voice_icon
+            x: -44
+            y: 30
+            align: TOP_RIGHT
+            text: ""
+            text_font: font_icons_32
+            text_color: 0xFFFFFF
+            hidden: true
+
+        # ===== 天气卡片 =====
+        - obj:
+            id: weather_card
+            x: 20
+            y: 100
+            width: 680
+            height: 250
+            radius: 24
+            border_width: 0
+            pad_all: 0
+            bg_color: 0x282828
+            bg_opa: COVER
+            shadow_width: 0
+            scrollable: false
+            widgets:
+              - label:
+                  id: weather_icon
+                  x: 44
+                  y: 70
+                  align: TOP_LEFT
+                  text: "\U000F0590"
+                  text_font: font_icons_64
+                  text_color: 0x90A4AE
+
+              - label:
+                  id: weather_temp
+                  x: 136
+                  y: 66
+                  align: TOP_LEFT
+                  text: "--℃"
+                  text_font: font_weather_temp
+                  text_color: 0xFFFFFF
+
+              # 湿度
+              - label:
+                  x: 330
+                  y: 54
+                  align: TOP_LEFT
+                  text: "\U000F058E"
+                  text_font: font_icons_32
+                  text_color: 0x4FC3F7
+              - label:
+                  id: weather_humidity_label
+                  x: 374
+                  y: 56
+                  align: TOP_LEFT
+                  text: "--%"
+                  text_font: font_ui
+                  text_color: 0xE0E0E0
+
+              # 体感
+              - label:
+                  x: 490
+                  y: 54
+                  align: TOP_LEFT
+                  text: "\U000F050F"
+                  text_font: font_icons_32
+                  text_color: 0xEF5350
+              - label:
+                  id: weather_feels_label
+                  x: 534
+                  y: 56
+                  align: TOP_LEFT
+                  text: "--℃"
+                  text_font: font_ui
+                  text_color: 0xE0E0E0
+
+              # 气压
+              - label:
+                  x: 330
+                  y: 142
+                  align: TOP_LEFT
+                  text: "\U000F029A"
+                  text_font: font_icons_32
+                  text_color: 0xBA68C8
+              - label:
+                  id: weather_pressure_label
+                  x: 374
+                  y: 144
+                  align: TOP_LEFT
+                  text: "-- hPa"
+                  text_font: font_ui
+                  text_color: 0xE0E0E0
+
+        # ===== 底部三卡片 =====
+        # 开关 1
+        - button:
+            id: switch1_card
+            x: 20
+            y: 368
+            width: 216
+            height: 332
+            radius: 24
+            border_width: 0
+            pad_all: 0
+            bg_color: 0x282828
+            bg_opa: COVER
+            shadow_width: 0
+            scrollable: false
+            widgets:
+              - label:
+                  id: switch1_icon
+                  align: TOP_MID
+                  y: 44
+                  text: "\U000F0522"
+                  text_font: font_icons_48
+                  text_color: 0x888888
+              - label:
+                  align: TOP_MID
+                  y: 120
+                  text: "开关 1"
+                  text_font: font_ui
+                  text_color: 0xE0E0E0
+              - label:
+                  id: switch1_state
+                  align: TOP_MID
+                  y: 162
+                  text: "已关闭"
+                  text_font: font_ui
+                  text_color: 0x888888
+              - obj:
+                  id: switch1_bar
+                  align: TOP_MID
+                  y: 278
+                  width: 168
+                  height: 8
+                  radius: 4
+                  bg_color: 0x444444
+                  bg_opa: COVER
+            on_click:
+              - lambda: id(relay1).toggle();
+            pressed:
+              bg_color: 0x343434
+
+        # 开关 2
+        - button:
+            id: switch2_card
+            x: 252
+            y: 368
+            width: 216
+            height: 332
+            radius: 24
+            border_width: 0
+            pad_all: 0
+            bg_color: 0x282828
+            bg_opa: COVER
+            shadow_width: 0
+            scrollable: false
+            widgets:
+              - label:
+                  id: switch2_icon
+                  align: TOP_MID
+                  y: 44
+                  text: "\U000F0522"
+                  text_font: font_icons_48
+                  text_color: 0x888888
+              - label:
+                  align: TOP_MID
+                  y: 120
+                  text: "开关 2"
+                  text_font: font_ui
+                  text_color: 0xE0E0E0
+              - label:
+                  id: switch2_state
+                  align: TOP_MID
+                  y: 162
+                  text: "已关闭"
+                  text_font: font_ui
+                  text_color: 0x888888
+              - obj:
+                  id: switch2_bar
+                  align: TOP_MID
+                  y: 278
+                  width: 168
+                  height: 8
+                  radius: 4
+                  bg_color: 0x444444
+                  bg_opa: COVER
+            on_click:
+              - lambda: id(relay2).toggle();
+            pressed:
+              bg_color: 0x343434
+
+        # 消息
+        - button:
+            id: message_card
+            x: 484
+            y: 368
+            width: 216
+            height: 332
+            radius: 24
+            border_width: 0
+            pad_all: 0
+            bg_color: 0x282828
+            bg_opa: COVER
+            shadow_width: 0
+            scrollable: false
+            widgets:
+              - label:
+                  id: message_icon
+                  align: TOP_MID
+                  y: 44
+                  text: "\U000F017A"
+                  text_font: font_icons_48
+                  text_color: 0x4FC3F7
+              - label:
+                  align: TOP_MID
+                  y: 120
+                  text: "消息"
+                  text_font: font_ui
+                  text_color: 0xE0E0E0
+              - label:
+                  id: message_count_label
+                  align: TOP_MID
+                  y: 162
+                  text: "0 条"
+                  text_font: font_ui
+                  text_color: 0x888888
+              - obj:
+                  id: message_bar
+                  align: TOP_MID
+                  y: 278
+                  width: 168
+                  height: 8
+                  radius: 4
+                  bg_color: 0x444444
+                  bg_opa: COVER
+            on_click:
+              - lambda: ESP_LOGI("ui", "message button pressed (v0.4 wires this up)");
+            pressed:
+              bg_color: 0x343434
+
+# 每秒刷新：时间 / 日期 / WiFi 图标
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // WiFi 图标
+          if (id(wifi_icon)) {
+            bool up = id(wifi_up);
+            lv_label_set_text(id(wifi_icon), up ? "\U000F05A9" : "\U000F05AA");
+            lv_obj_set_style_text_color(id(wifi_icon), lv_color_hex(up ? 0xFFFFFF : 0x666666), 0);
+          }
+          // 时间 / 日期
+          auto now = id(panel_time).now();
+          if (!now.is_valid()) {
+            if (id(time_label)) lv_label_set_text(id(time_label), "--:--");
+            return;
+          }
+          if (id(time_label)) lv_label_set_text(id(time_label), now.strftime("%H:%M").c_str());
+          static int last_ymd = -1;
+          int ymd = now.year * 10000 + now.month * 100 + now.day_of_month;
+          if (ymd != last_ymd) {
+            last_ymd = ymd;
+            static const char *wd[8] = {"", "周日", "周一", "周二", "周三", "周四", "周五", "周六"};
+            if (id(date_label)) {
+              char buf[64];
+              snprintf(buf, sizeof(buf), "%d月%d日 %s", now.month, now.day_of_month,
+                       wd[now.day_of_week <= 7 ? now.day_of_week : 0]);
+              lv_label_set_text(id(date_label), buf);
+            }
+          }

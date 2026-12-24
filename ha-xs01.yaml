@@ -58,6 +58,15 @@ wifi:
   password: !secret wifi_password
   ap:
     ssid: "HA-XS01-CN"
+  on_connect:
+    - lambda: id(wifi_up) = true;
+  on_disconnect:
+    - lambda: id(wifi_up) = false;
+
+globals:
+  - id: wifi_up
+    type: bool
+    initial_value: "false"
 
 captive_portal:
 
@@ -71,4 +80,5 @@ packages:
   hardware: !include packages/hardware.yaml
   fonts: !include packages/fonts.yaml
   time: !include packages/time.yaml
+  weather: !include packages/weather.yaml
   ui: !include packages/ui.yaml
