@@ -729,3 +729,26 @@ interval:
               lv_label_set_text(id(date_label), buf);
             }
           }
+
+  # 语音：唤醒后微笑图标至少停留 0.6s，再到麦克风
+  - interval: 200ms
+    then:
+      - lambda: |-
+          if (id(va_pending_mic) && millis() >= id(va_smile_until)) {
+            id(va_pending_mic) = false;
+            id(voice_show).execute(2);
+          }
+
+  # 语音：空闲时确保本地唤醒词引擎在跑（HA 已连接、无播报、无对话）
+  - interval: 500ms
+    startup_delay: 2s
+    then:
+      - if:
+          condition:
+            and:
+              - voice_assistant.connected:
+              - not: {voice_assistant.is_running: {}}
+              - not: {media_player.is_announcing: player}
+              - not: {micro_wake_word.is_running: {}}
+          then:
+            - micro_wake_word.start:

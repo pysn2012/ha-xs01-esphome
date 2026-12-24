@@ -76,3 +76,28 @@ script:
       - lambda: |-
           if (id(modal_overlay)) lv_obj_add_flag(id(modal_overlay), LV_OBJ_FLAG_HIDDEN);
           if (id(list_overlay)) lv_obj_add_flag(id(list_overlay), LV_OBJ_FLAG_HIDDEN);
+
+  # 右上角语音助手状态图标
+  # phase: 0=隐藏 1=微笑(唤醒) 2=麦克风(聆听) 3=思考云(识别) 4=人+喇叭(回复)
+  - id: voice_show
+    parameters:
+      phase: int
+    then:
+      - lambda: |-
+          if (!id(voice_icon)) return;
+          if (phase == 0) {
+            lv_obj_add_flag(id(voice_icon), LV_OBJ_FLAG_HIDDEN);
+            return;
+          }
+          const char *icon = "\U000F01F5";  // emoticon-happy-outline
+          uint32_t color = 0xFFC107;
+          if (phase == 2) {
+            icon = "\U000F036C"; color = 0x2196F3;  // microphone
+          } else if (phase == 3) {
+            icon = "\U000F0A39"; color = 0xFF9800;  // cloud-question
+          } else if (phase == 4) {
+            icon = "\U000F05CB"; color = 0x9C27B0;  // account-voice
+          }
+          lv_label_set_text(id(voice_icon), icon);
+          lv_obj_set_style_text_color(id(voice_icon), lv_color_hex(color), 0);
+          lv_obj_remove_flag(id(voice_icon), LV_OBJ_FLAG_HIDDEN);

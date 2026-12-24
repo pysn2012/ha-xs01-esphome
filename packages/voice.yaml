@@ -1,0 +1,177 @@
+# 语音助手包：音频链路 + 本地唤醒词 + HA Assist
+# 硬件与参数取自社区开源包 ha-xs01-swipe-src（同一块板子验证过）
+# 右上角语音图标状态：0=隐藏 1=微笑(唤醒) 2=麦克风(聆听) 3=思考云(识别) 4=人+喇叭(回复)
+
+i2s_audio:
+  id: sound_bus
+  i2s_mclk_pin: GPIO13
+  i2s_bclk_pin: GPIO12
+  i2s_lrclk_pin: GPIO10
+  full_duplex: true
+
+audio_adc:
+  - platform: es7210
+    id: mic_adc
+    address: 0x40
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+audio_dac:
+  - platform: es8311
+    id: out_dac
+    address: 0x18
+    use_mclk: true
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+microphone:
+  - platform: i2s_audio
+    id: island_mic
+    i2s_audio_id: sound_bus
+    adc_type: external
+    i2s_din_pin: GPIO11
+    channel: left
+    bits_per_sample: 16bit
+    sample_rate: 16000
+
+speaker:
+  - platform: i2s_audio
+    id: island_speaker
+    i2s_audio_id: sound_bus
+    dac_type: external
+    audio_dac: out_dac
+    i2s_dout_pin: GPIO9
+    channel: mono
+    bits_per_sample: 16bit
+    sample_rate: 16000
+    timeout: 750ms
+    buffer_duration: 700ms
+
+  - platform: mixer
+    id: shared_output
+    output_speaker: island_speaker
+    num_channels: 1
+    task_stack_in_psram: true
+    source_speakers:
+      - id: voice_mix
+        timeout: never
+      - id: music_mix
+        timeout: never
+
+  - platform: resampler
+    id: speech_output
+    output_speaker: voice_mix
+    sample_rate: 16000
+    bits_per_sample: 16
+    task_stack_in_psram: true
+
+  - platform: resampler
+    id: music_output
+    output_speaker: music_mix
+    sample_rate: 16000
+    bits_per_sample: 16
+    task_stack_in_psram: true
+
+media_player:
+  - platform: speaker
+    id: player
+    name: "语音播放器"
+    volume_initial: 60%
+    volume_min: 53%
+    volume_max: 74%
+    buffer_size: 200000
+    task_stack_in_psram: true
+    announcement_pipeline:
+      speaker: speech_output
+      format: FLAC
+      num_channels: 1
+      sample_rate: 16000
+    media_pipeline:
+      speaker: music_output
+      format: FLAC
+      num_channels: 1
+      sample_rate: 16000
+    on_play:
+      - switch.turn_on: amp
+      - mixer_speaker.apply_ducking:
+          id: music_mix
+          decibel_reduction: 0
+          duration: 250ms
+    on_announcement:
+      - switch.turn_on: amp
+      - mixer_speaker.apply_ducking:
+          id: music_mix
+          decibel_reduction: 24
+          duration: 0ms
+
+micro_wake_word:
+  id: nabu
+  microphone: island_mic
+  models:
+    - model: okay_nabu
+      probability_cutoff: 0.85
+      sliding_window_size: 5
+  on_wake_word_detected:
+    - if:
+        condition:
+          and:
+            - voice_assistant.connected:
+            - not: {voice_assistant.is_running: {}}
+        then:
+          - lambda: id(va_smile_until) = millis() + 600;
+          - script.execute:
+              id: voice_show
+              phase: 1
+          - voice_assistant.start:
+              wake_word: !lambda return wake_word;
+
+voice_assistant:
+  id: island_va
+  microphone: island_mic
+  media_player: player
+  micro_wake_word: nabu
+  use_wake_word: false
+  noise_suppression_level: 2
+  auto_gain: 24dBFS
+  on_listening:
+    - if:
+        condition:
+          lambda: return millis() < id(va_smile_until);
+        then:
+          # 唤醒后至少保持 0.6s 微笑图标，再切麦克风
+          - lambda: id(va_pending_mic) = true;
+        else:
+          - script.execute:
+              id: voice_show
+              phase: 2
+  on_stt_vad_end:
+    - lambda: id(va_pending_mic) = false;
+    - script.execute:
+        id: voice_show
+        phase: 3
+  on_stt_end:
+    - script.execute:
+        id: voice_show
+        phase: 3
+  on_tts_start:
+    - script.execute:
+        id: voice_show
+        phase: 4
+  on_tts_end:
+    - script.execute:
+        id: voice_show
+        phase: 0
+  on_end:
+    - lambda: id(va_pending_mic) = false;
+    - script.execute:
+        id: voice_show
+        phase: 0
+  on_error:
+    - lambda: id(va_pending_mic) = false;
+    - script.execute:
+        id: voice_show
+        phase: 0
+  on_client_disconnected:
+    - script.execute:
+        id: voice_show
+        phase: 0

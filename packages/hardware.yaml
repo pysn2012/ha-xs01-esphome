@@ -24,6 +24,12 @@ light:
 
 switch:
   - platform: gpio
+    id: amp
+    pin: GPIO53
+    internal: true
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
     id: backlight_enable
     pin: GPIO33
     internal: true

@@ -117,6 +117,12 @@ globals:
   - id: wifi_up
     type: bool
     initial_value: "false"
+  - id: va_smile_until
+    type: uint32_t
+    initial_value: "0"
+  - id: va_pending_mic
+    type: bool
+    initial_value: "false"
 
 captive_portal:
 
@@ -132,4 +138,5 @@ packages:
   time: !include packages/time.yaml
   weather: !include packages/weather.yaml
   message: !include packages/message.yaml
+  voice: !include packages/voice.yaml
   ui: !include packages/ui.yaml
