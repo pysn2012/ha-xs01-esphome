@@ -122,7 +122,7 @@ text_sensor:
   - platform: homeassistant
     id: weather_condition
     entity_id: weather.xiamen
-    attribute: condition
+    # 注意：weather 实体的天气状况是 state（不是 attribute），不能写 attribute: condition
     on_value:
       - lambda: |-
           if (!id(weather_icon)) return;

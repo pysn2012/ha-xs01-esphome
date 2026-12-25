@@ -21,7 +21,7 @@ font:
     id: font_small
     size: 20
     bpp: 4
-    glyphs: "湿度气压风速能见"
+    glyphs: "湿度气压风速能见已开启关闭"
 
   - file: "fonts/NotoSansSC-Regular.ttf"
     id: font_weather_temp
@@ -50,15 +50,22 @@ font:
       - "\U000F017A" # comment（留言）
       - "\U000F09D3" # calendar-star（日程）
 
-  # 卡片图标 (48px)：开关 / 消息
+  # 卡片图标 (48px)：消息
   - file: "fonts/materialdesignicons-webfont.ttf"
     id: font_icons_48
     size: 48
     bpp: 4
     glyphs:
-      - "\U000F0521" # toggle-switch
-      - "\U000F0522" # toggle-switch-off
       - "\U000F017A" # comment
+
+  # 开关卡片房间图标 (72px)：厨房 stove / 餐厅 silverware-fork-knife
+  - file: "fonts/materialdesignicons-webfont.ttf"
+    id: font_icons_72
+    size: 72
+    bpp: 4
+    glyphs:
+      - "\U000F04DE" # stove（厨房）
+      - "\U000F0A70" # silverware-fork-knife（餐厅）
 
   # 大天气图标 (64px)
   - file: "fonts/materialdesignicons-webfont.ttf"

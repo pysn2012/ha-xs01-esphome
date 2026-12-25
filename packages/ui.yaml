@@ -3,7 +3,7 @@
 #   第一行：日期/星期（左） + WiFi / 语音状态图标（右），字号不变
 #   第二行：大号时间（112px），独立一行居中；按键卡片缩为 216x216 后富余高度给到时间
 #   第三行：天气卡片（方案 A）：左 图标+状况+大温度，右 2×2 湿度/风速/气压/能见度
-#   第四行：底部三张 216x216 等宽卡片：开关 1 / 开关 2 / 消息（无底部横条）
+#   第四行：底部三张 216x216 等宽卡片：厨房 / 餐厅（方案 C：大图标+圆点状态+描边）/ 消息
 
 lvgl:
   displays: main_display
@@ -36,7 +36,7 @@ lvgl:
 
         - label:
             id: wifi_icon
-            x: -92
+            x: -20
             y: 24
             align: TOP_RIGHT
             text: "\U000F05AA"
@@ -46,7 +46,7 @@ lvgl:
         # 语音助手状态图标：未唤醒不显示
         - label:
             id: voice_icon
-            x: -44
+            x: -68
             y: 24
             align: TOP_RIGHT
             text: ""
@@ -195,7 +195,7 @@ lvgl:
                   text_color: 0xFFFFFF
 
         # ===== 第四行：底部三卡片（216x216 方卡，无底部横条） =====
-        # 厨房开关
+        # 厨房开关（方案 C：大图标 + 圆点状态 + 开启描边高亮）
         - button:
             id: switch1_card
             x: 20
@@ -204,6 +204,7 @@ lvgl:
             height: 216
             radius: 24
             border_width: 0
+            border_color: 0x4CAF50
             pad_all: 0
             bg_color: 0x282828
             bg_opa: COVER
@@ -213,29 +214,45 @@ lvgl:
               - label:
                   id: switch1_icon
                   align: TOP_MID
-                  y: 37
-                  text: "\U000F0522"
-                  text_font: font_icons_48
-                  text_color: 0x888888
+                  y: 50
+                  text: "\U000F04DE"
+                  text_font: font_icons_72
+                  text_color: 0x7C7C7C
               - label:
+                  id: switch1_title
                   align: TOP_MID
-                  y: 95
+                  y: 123
                   text: "厨房"
                   text_font: font_ui
-                  text_color: 0xE0E0E0
+                  text_color: 0xD0D0D0
+              - obj:
+                  id: switch1_dot
+                  align: TOP_LEFT
+                  x: 69
+                  y: 173
+                  width: 10
+                  height: 10
+                  radius: 5
+                  border_width: 0
+                  pad_all: 0
+                  bg_color: 0x888888
+                  bg_opa: COVER
+                  shadow_width: 0
+                  scrollable: false
               - label:
                   id: switch1_state
-                  align: TOP_MID
-                  y: 137
+                  align: TOP_LEFT
+                  x: 87
+                  y: 165
                   text: "已关闭"
-                  text_font: font_ui
+                  text_font: font_small
                   text_color: 0x888888
             on_click:
               - lambda: id(relay1).toggle();
             pressed:
               bg_color: 0x343434
 
-        # 餐厅2
+        # 餐厅（方案 C）
         - button:
             id: switch2_card
             x: 252
@@ -244,6 +261,7 @@ lvgl:
             height: 216
             radius: 24
             border_width: 0
+            border_color: 0x4CAF50
             pad_all: 0
             bg_color: 0x282828
             bg_opa: COVER
@@ -253,22 +271,38 @@ lvgl:
               - label:
                   id: switch2_icon
                   align: TOP_MID
-                  y: 37
-                  text: "\U000F0522"
-                  text_font: font_icons_48
-                  text_color: 0x888888
+                  y: 50
+                  text: "\U000F0A70"
+                  text_font: font_icons_72
+                  text_color: 0x7C7C7C
               - label:
+                  id: switch2_title
                   align: TOP_MID
-                  y: 95
+                  y: 123
                   text: "餐厅"
                   text_font: font_ui
-                  text_color: 0xE0E0E0
+                  text_color: 0xD0D0D0
+              - obj:
+                  id: switch2_dot
+                  align: TOP_LEFT
+                  x: 69
+                  y: 173
+                  width: 10
+                  height: 10
+                  radius: 5
+                  border_width: 0
+                  pad_all: 0
+                  bg_color: 0x888888
+                  bg_opa: COVER
+                  shadow_width: 0
+                  scrollable: false
               - label:
                   id: switch2_state
-                  align: TOP_MID
-                  y: 137
+                  align: TOP_LEFT
+                  x: 87
+                  y: 165
                   text: "已关闭"
-                  text_font: font_ui
+                  text_font: font_small
                   text_color: 0x888888
             on_click:
               - lambda: id(relay2).toggle();
