@@ -9,8 +9,16 @@ substitutions:
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
-  includes: [message_board.h]
+  includes: [message_board.h, p4_cache_fix.h]
   min_version: 2026.12.1
+  # 开机完成后强制打开背光（默认屏幕点亮）
+  on_boot:
+    - priority: -100
+      then:
+        - switch.turn_on: backlight_enable
+        - light.turn_on:
+            id: backlight
+            brightness: 100%
 
 esp32:
   board: esp32-p4_r3-evboard
@@ -102,6 +110,14 @@ api:
 
 ota:
   - platform: esphome
+  # 设备网页 OTA（浏览器打开 http://设备IP/ -> OTA Update 页签上传 firmware.ota.bin）
+  - platform: web_server
+
+# 设备内嵌网页：http://<设备IP>/ ；HA 设备页「访问设备」也会指向它
+web_server:
+  port: 80
+  version: 3
+  local: true
 
 wifi:
   ssid: !secret wifi_ssid
