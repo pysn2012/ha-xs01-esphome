@@ -111,6 +111,7 @@ micro_wake_word:
     - model: okay_nabu
       probability_cutoff: 0.85
       sliding_window_size: 5
+    - model: models/xiaoqi.json
   on_wake_word_detected:
     - if:
         condition:

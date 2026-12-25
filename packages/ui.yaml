@@ -1,7 +1,9 @@
-# UI 包：v0.3 主页面（深色主题，720x720）
-# 顶部：日期 | 时间 + WiFi 图标 + 语音状态图标(占位, v0.5 启用)
-# 中部：天气卡片（天气图标 + 温度 + 湿度 + 体感 + 气压）
-# 底部：三张等宽卡片：开关 1 / 开关 2 / 消息
+# UI 包：v0.7 主页面（深色主题，720x720）
+# 四行布局：
+#   第一行：日期/星期（左） + WiFi / 语音状态图标（右），字号不变
+#   第二行：大号时间（112px），独立一行居中；按键卡片缩为 216x216 后富余高度给到时间
+#   第三行：天气卡片（方案 A）：左 图标+状况+大温度，右 2×2 湿度/风速/气压/能见度
+#   第四行：底部三张 216x216 等宽卡片：开关 1 / 开关 2 / 消息（无底部横条）
 
 lvgl:
   displays: main_display
@@ -13,21 +15,21 @@ lvgl:
       bg_color: 0x1E1E1E
       bg_opa: COVER
       widgets:
-        # ===== 顶部栏 =====
+        # ===== 第一行：日期/星期（左）+ WiFi / 语音状态图标（右） =====
         - label:
             id: date_label
-            x: 24
-            y: 34
+            x: 28
+            y: 22
             align: TOP_LEFT
             text: "等待时间同步"
             text_font: font_ui
             text_color: 0xE0E0E0
 
+        # ===== 第二行：大号时间（单独一行，居中） =====
         - label:
             id: time_label
-            x: -160
-            y: 0
-            align: TOP_RIGHT
+            y: 66
+            align: TOP_MID
             text: "--:--"
             text_font: font_clock
             text_color: 0xFFFFFF
@@ -35,7 +37,7 @@ lvgl:
         - label:
             id: wifi_icon
             x: -92
-            y: 30
+            y: 24
             align: TOP_RIGHT
             text: "\U000F05AA"
             text_font: font_icons_32
@@ -45,20 +47,20 @@ lvgl:
         - label:
             id: voice_icon
             x: -44
-            y: 30
+            y: 24
             align: TOP_RIGHT
             text: ""
             text_font: font_icons_32
             text_color: 0xFFFFFF
             hidden: true
 
-        # ===== 天气卡片 =====
+        # ===== 第三行：天气卡片（方案 A：左侧主信息 + 右侧 2×2 指标） =====
         - obj:
             id: weather_card
             x: 20
-            y: 100
+            y: 220
             width: 680
-            height: 250
+            height: 240
             radius: 24
             border_width: 0
             pad_all: 0
@@ -67,83 +69,139 @@ lvgl:
             shadow_width: 0
             scrollable: false
             widgets:
+              # 左：天气图标 + 天气状况 + 大温度
               - label:
                   id: weather_icon
                   x: 44
-                  y: 70
+                  y: 83
                   align: TOP_LEFT
                   text: "\U000F0590"
                   text_font: font_icons_64
                   text_color: 0x90A4AE
 
               - label:
+                  id: weather_condition_label
+                  x: 128
+                  y: 64
+                  align: TOP_LEFT
+                  text: "--"
+                  text_font: font_ui
+                  text_color: 0x9AA7AE
+
+              - label:
                   id: weather_temp
-                  x: 136
-                  y: 66
+                  x: 124
+                  y: 98
                   align: TOP_LEFT
                   text: "--℃"
                   text_font: font_weather_temp
                   text_color: 0xFFFFFF
 
+              # 右：2×2 指标网格（湿度 / 风速 / 气压 / 能见度）
               # 湿度
               - label:
-                  x: 330
-                  y: 54
+                  x: 300
+                  y: 65
                   align: TOP_LEFT
                   text: "\U000F058E"
                   text_font: font_icons_32
                   text_color: 0x4FC3F7
               - label:
+                  x: 342
+                  y: 51
+                  align: TOP_LEFT
+                  text: "湿度"
+                  text_font: font_small
+                  text_color: 0x9AA7AE
+              - label:
                   id: weather_humidity_label
-                  x: 374
-                  y: 56
+                  x: 342
+                  y: 80
                   align: TOP_LEFT
                   text: "--%"
                   text_font: font_ui
-                  text_color: 0xE0E0E0
+                  text_color: 0xFFFFFF
 
-              # 体感
+              # 风速
               - label:
-                  x: 490
-                  y: 54
+                  x: 496
+                  y: 65
                   align: TOP_LEFT
-                  text: "\U000F050F"
+                  text: "\U000F059D"
                   text_font: font_icons_32
-                  text_color: 0xEF5350
+                  text_color: 0x66BB6A
               - label:
-                  id: weather_feels_label
-                  x: 534
-                  y: 56
+                  x: 538
+                  y: 51
                   align: TOP_LEFT
-                  text: "--℃"
+                  text: "风速"
+                  text_font: font_small
+                  text_color: 0x9AA7AE
+              - label:
+                  id: weather_wind_label
+                  x: 538
+                  y: 80
+                  align: TOP_LEFT
+                  text: "--"
                   text_font: font_ui
-                  text_color: 0xE0E0E0
+                  text_color: 0xFFFFFF
 
               # 气压
               - label:
-                  x: 330
-                  y: 142
+                  x: 300
+                  y: 143
                   align: TOP_LEFT
                   text: "\U000F029A"
                   text_font: font_icons_32
                   text_color: 0xBA68C8
               - label:
+                  x: 342
+                  y: 129
+                  align: TOP_LEFT
+                  text: "气压"
+                  text_font: font_small
+                  text_color: 0x9AA7AE
+              - label:
                   id: weather_pressure_label
-                  x: 374
-                  y: 144
+                  x: 342
+                  y: 158
                   align: TOP_LEFT
                   text: "-- hPa"
                   text_font: font_ui
-                  text_color: 0xE0E0E0
+                  text_color: 0xFFFFFF
 
-        # ===== 底部三卡片 =====
-        # 开关 1
+              # 能见度
+              - label:
+                  x: 496
+                  y: 143
+                  align: TOP_LEFT
+                  text: "\U000F0208"
+                  text_font: font_icons_32
+                  text_color: 0xFFB300
+              - label:
+                  x: 538
+                  y: 129
+                  align: TOP_LEFT
+                  text: "能见度"
+                  text_font: font_small
+                  text_color: 0x9AA7AE
+              - label:
+                  id: weather_visibility_label
+                  x: 538
+                  y: 158
+                  align: TOP_LEFT
+                  text: "--"
+                  text_font: font_ui
+                  text_color: 0xFFFFFF
+
+        # ===== 第四行：底部三卡片（216x216 方卡，无底部横条） =====
+        # 厨房开关
         - button:
             id: switch1_card
             x: 20
-            y: 368
+            y: 484
             width: 216
-            height: 332
+            height: 216
             radius: 24
             border_width: 0
             pad_all: 0
@@ -155,44 +213,35 @@ lvgl:
               - label:
                   id: switch1_icon
                   align: TOP_MID
-                  y: 44
+                  y: 37
                   text: "\U000F0522"
                   text_font: font_icons_48
                   text_color: 0x888888
               - label:
                   align: TOP_MID
-                  y: 120
-                  text: "开关 1"
+                  y: 95
+                  text: "厨房"
                   text_font: font_ui
                   text_color: 0xE0E0E0
               - label:
                   id: switch1_state
                   align: TOP_MID
-                  y: 162
+                  y: 137
                   text: "已关闭"
                   text_font: font_ui
                   text_color: 0x888888
-              - obj:
-                  id: switch1_bar
-                  align: TOP_MID
-                  y: 278
-                  width: 168
-                  height: 8
-                  radius: 4
-                  bg_color: 0x444444
-                  bg_opa: COVER
             on_click:
               - lambda: id(relay1).toggle();
             pressed:
               bg_color: 0x343434
 
-        # 开关 2
+        # 餐厅2
         - button:
             id: switch2_card
             x: 252
-            y: 368
+            y: 484
             width: 216
-            height: 332
+            height: 216
             radius: 24
             border_width: 0
             pad_all: 0
@@ -204,32 +253,23 @@ lvgl:
               - label:
                   id: switch2_icon
                   align: TOP_MID
-                  y: 44
+                  y: 37
                   text: "\U000F0522"
                   text_font: font_icons_48
                   text_color: 0x888888
               - label:
                   align: TOP_MID
-                  y: 120
-                  text: "开关 2"
+                  y: 95
+                  text: "餐厅"
                   text_font: font_ui
                   text_color: 0xE0E0E0
               - label:
                   id: switch2_state
                   align: TOP_MID
-                  y: 162
+                  y: 137
                   text: "已关闭"
                   text_font: font_ui
                   text_color: 0x888888
-              - obj:
-                  id: switch2_bar
-                  align: TOP_MID
-                  y: 278
-                  width: 168
-                  height: 8
-                  radius: 4
-                  bg_color: 0x444444
-                  bg_opa: COVER
             on_click:
               - lambda: id(relay2).toggle();
             pressed:
@@ -239,9 +279,9 @@ lvgl:
         - button:
             id: message_card
             x: 484
-            y: 368
+            y: 484
             width: 216
-            height: 332
+            height: 216
             radius: 24
             border_width: 0
             pad_all: 0
@@ -253,32 +293,23 @@ lvgl:
               - label:
                   id: message_icon
                   align: TOP_MID
-                  y: 44
+                  y: 37
                   text: "\U000F017A"
                   text_font: font_icons_48
                   text_color: 0x4FC3F7
               - label:
                   align: TOP_MID
-                  y: 120
+                  y: 95
                   text: "消息"
                   text_font: font_ui
                   text_color: 0xE0E0E0
               - label:
                   id: message_count_label
                   align: TOP_MID
-                  y: 162
+                  y: 137
                   text: "0 条"
                   text_font: font_ui
                   text_color: 0x888888
-              - obj:
-                  id: message_bar
-                  align: TOP_MID
-                  y: 278
-                  width: 168
-                  height: 8
-                  radius: 4
-                  bg_color: 0x444444
-                  bg_opa: COVER
             on_click:
               - script.execute: open_list
             pressed:

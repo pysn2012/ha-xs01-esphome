@@ -12,9 +12,16 @@ font:
 
   - file: "fonts/NotoSansSC-Regular.ttf"
     id: font_clock
-    size: 64
+    size: 112
     bpp: 4
     glyphs: "0123456789:-."
+
+  # 天气卡片指标小标题 (20px)：湿度 / 气压 / 风速 / 能见度
+  - file: "fonts/NotoSansSC-Regular.ttf"
+    id: font_small
+    size: 20
+    bpp: 4
+    glyphs: "湿度气压风速能见"
 
   - file: "fonts/NotoSansSC-Regular.ttf"
     id: font_weather_temp
@@ -33,6 +40,8 @@ font:
       - "\U000F058E" # water-percent
       - "\U000F050F" # thermometer
       - "\U000F029A" # gauge
+      - "\U000F059D" # weather-windy（风速）
+      - "\U000F0208" # eye（能见度）
       - "\U000F0156" # close
       - "\U000F01F5" # emoticon-happy-outline（语音：唤醒）
       - "\U000F036C" # microphone（语音：聆听）

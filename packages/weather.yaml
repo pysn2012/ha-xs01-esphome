@@ -1,5 +1,54 @@
-# 天气包：订阅 HA weather.xiamen 实体属性
-# 显示：天气图标 + 温度 + 湿度 + 体感 + 气压
+# 天气包：订阅 HA weather.xiamen 实体属性（方案 A 天气卡片）
+# 显示：天气图标 + 天气状况 + 温度 + 湿度 + 气压 + 风速 + 能见度
+# 说明：
+#   - weather.xiamen 未提供 apparent_temperature（体感温度），不显示体感
+#   - 风速 / 能见度单位分别取 wind_speed_unit / visibility_unit，未提供时回退 km/h、km
+#   - 天气状况英文 state 映射为中文（原字体子集缺“霾”字，hazy 显示“薄雾”）
+
+globals:
+  - id: weather_wind_value
+    type: float
+    initial_value: "0"
+  - id: weather_wind_ok
+    type: bool
+    initial_value: "false"
+  - id: weather_visibility_value
+    type: float
+    initial_value: "0"
+  - id: weather_visibility_ok
+    type: bool
+    initial_value: "false"
+
+script:
+  - id: weather_render_wind
+    then:
+      - lambda: |-
+          if (!id(weather_wind_ok) || !id(weather_wind_label)) return;
+          std::string unit = id(weather_wind_speed_unit).state;
+          if (unit.empty()) unit = "km/h";
+          char buf[32];
+          float v = id(weather_wind_value);
+          if (fabsf(v - lroundf(v)) < 0.05f) {
+            snprintf(buf, sizeof(buf), "%d %s", (int) lroundf(v), unit.c_str());
+          } else {
+            snprintf(buf, sizeof(buf), "%.1f %s", v, unit.c_str());
+          }
+          lv_label_set_text(id(weather_wind_label), buf);
+
+  - id: weather_render_visibility
+    then:
+      - lambda: |-
+          if (!id(weather_visibility_ok) || !id(weather_visibility_label)) return;
+          std::string unit = id(weather_visibility_unit).state;
+          if (unit.empty()) unit = "km";
+          char buf[32];
+          float v = id(weather_visibility_value);
+          if (fabsf(v - lroundf(v)) < 0.05f) {
+            snprintf(buf, sizeof(buf), "%d %s", (int) lroundf(v), unit.c_str());
+          } else {
+            snprintf(buf, sizeof(buf), "%.1f %s", v, unit.c_str());
+          }
+          lv_label_set_text(id(weather_visibility_label), buf);
 
 sensor:
   - platform: homeassistant
@@ -25,17 +74,6 @@ sensor:
           lv_label_set_text(id(weather_humidity_label), buf);
 
   - platform: homeassistant
-    id: weather_feels_like
-    entity_id: weather.xiamen
-    attribute: apparent_temperature
-    on_value:
-      - lambda: |-
-          if (!id(weather_feels_label)) return;
-          char buf[24];
-          snprintf(buf, sizeof(buf), "%d℃", (int) lroundf(x));
-          lv_label_set_text(id(weather_feels_label), buf);
-
-  - platform: homeassistant
     id: weather_pressure
     entity_id: weather.xiamen
     attribute: pressure
@@ -46,7 +84,41 @@ sensor:
           snprintf(buf, sizeof(buf), "%d hPa", (int) lroundf(x));
           lv_label_set_text(id(weather_pressure_label), buf);
 
+  - platform: homeassistant
+    id: weather_wind_speed
+    entity_id: weather.xiamen
+    attribute: wind_speed
+    on_value:
+      - lambda: |-
+          id(weather_wind_value) = x;
+          id(weather_wind_ok) = true;
+      - script.execute: weather_render_wind
+
+  - platform: homeassistant
+    id: weather_visibility
+    entity_id: weather.xiamen
+    attribute: visibility
+    on_value:
+      - lambda: |-
+          id(weather_visibility_value) = x;
+          id(weather_visibility_ok) = true;
+      - script.execute: weather_render_visibility
+
 text_sensor:
+  - platform: homeassistant
+    id: weather_wind_speed_unit
+    entity_id: weather.xiamen
+    attribute: wind_speed_unit
+    on_value:
+      - script.execute: weather_render_wind
+
+  - platform: homeassistant
+    id: weather_visibility_unit
+    entity_id: weather.xiamen
+    attribute: visibility_unit
+    on_value:
+      - script.execute: weather_render_visibility
+
   - platform: homeassistant
     id: weather_condition
     entity_id: weather.xiamen
@@ -56,32 +128,36 @@ text_sensor:
           if (!id(weather_icon)) return;
           const char *icon = "\U000F0590";  // weather-cloudy 默认
           uint32_t color = 0x90A4AE;
+          const char *cond = "--";
           if (x == "sunny") {
-            icon = "\U000F0599"; color = 0xFFB300;
+            icon = "\U000F0599"; color = 0xFFB300; cond = "晴";
           } else if (x == "clear-night") {
-            icon = "\U000F0594"; color = 0x90A4AE;
+            icon = "\U000F0594"; color = 0x90A4AE; cond = "晴";
           } else if (x == "partlycloudy") {
-            icon = "\U000F0595"; color = 0xFFB300;
+            icon = "\U000F0595"; color = 0xFFB300; cond = "多云";
           } else if (x == "cloudy") {
-            icon = "\U000F0590"; color = 0x90A4AE;
+            icon = "\U000F0590"; color = 0x90A4AE; cond = "阴";
           } else if (x == "rainy") {
-            icon = "\U000F0597"; color = 0x4FC3F7;
+            icon = "\U000F0597"; color = 0x4FC3F7; cond = "雨";
           } else if (x == "pouring") {
-            icon = "\U000F0596"; color = 0x4FC3F7;
+            icon = "\U000F0596"; color = 0x4FC3F7; cond = "暴雨";
           } else if (x == "snowy") {
-            icon = "\U000F0598"; color = 0xE1F5FE;
+            icon = "\U000F0598"; color = 0xE1F5FE; cond = "雪";
           } else if (x == "snowy-rainy") {
-            icon = "\U000F067F"; color = 0x81D4FA;
+            icon = "\U000F067F"; color = 0x81D4FA; cond = "雨夹雪";
           } else if (x == "fog") {
-            icon = "\U000F0591"; color = 0xBDBDBD;
+            icon = "\U000F0591"; color = 0xBDBDBD; cond = "雾";
           } else if (x == "windy") {
-            icon = "\U000F059D"; color = 0x66BB6A;
+            icon = "\U000F059D"; color = 0x66BB6A; cond = "大风";
           } else if (x == "hazy") {
-            icon = "\U000F0F30"; color = 0xA1887F;
+            icon = "\U000F0F30"; color = 0xA1887F; cond = "薄雾";
           } else if (x == "lightning") {
-            icon = "\U000F0593"; color = 0xFFD600;
+            icon = "\U000F0593"; color = 0xFFD600; cond = "雷电";
           } else if (x == "lightning-rainy") {
-            icon = "\U000F067E"; color = 0xFFD600;
+            icon = "\U000F067E"; color = 0xFFD600; cond = "雷阵雨";
+          } else if (x == "exceptional") {
+            cond = "异常";
           }
           lv_label_set_text(id(weather_icon), icon);
           lv_obj_set_style_text_color(id(weather_icon), lv_color_hex(color), 0);
+          if (id(weather_condition_label)) lv_label_set_text(id(weather_condition_label), cond);
