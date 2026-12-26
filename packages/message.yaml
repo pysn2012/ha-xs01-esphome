@@ -23,8 +23,8 @@ script:
               const auto &m = mb::msgs[i];
               bool sched = m.type == 's';
               lv_label_set_text(icons[i], sched ? "\U000F09D3" : "\U000F017A");
-              lv_obj_set_style_text_color(icons[i], lv_color_hex(mb::msg_color(m)), 0);
-              lv_label_set_text(titles[i], m.title.c_str());
+              lv_obj_set_style_text_color(icons[i], lv_color_hex(mb::type_color(m.type)), 0);
+              lv_label_set_text(titles[i], m.content.c_str());  // 列表行只显示内容预览
               lv_label_set_text(times[i], m.time.c_str());
               lv_obj_remove_flag(rows[i], LV_OBJ_FLAG_HIDDEN);
             } else {
@@ -49,15 +49,11 @@ script:
           if (!id(modal_overlay) || idx < 0 || idx >= mb::msg_count) return;
           const auto &m = mb::msgs[idx];
           bool sched = m.type == 's';
-          uint32_t color = mb::msg_color(m);
+          uint32_t color = mb::type_color(m.type);
           lv_label_set_text(id(modal_type_icon), sched ? "\U000F09D3" : "\U000F017A");
           lv_obj_set_style_text_color(id(modal_type_icon), lv_color_hex(color), 0);
-          lv_label_set_text(id(modal_title), m.title.c_str());
           lv_label_set_text(id(modal_content), m.content.c_str());
           lv_label_set_text(id(modal_time), m.time.c_str());
-          lv_label_set_text(id(modal_type_text), sched ? "日程" : "留言");
-          lv_obj_set_style_text_color(id(modal_type_text), lv_color_hex(color), 0);
-          lv_obj_set_style_bg_color(id(modal_accent), lv_color_hex(color), 0);
           lv_obj_add_flag(id(list_overlay), LV_OBJ_FLAG_HIDDEN);
           lv_obj_remove_flag(id(modal_overlay), LV_OBJ_FLAG_HIDDEN);
 
@@ -84,6 +80,7 @@ script:
       phase: int
     then:
       - lambda: |-
+          id(va_phase) = phase;
           if (!id(voice_icon)) return;
           if (phase == 0) {
             lv_obj_add_flag(id(voice_icon), LV_OBJ_FLAG_HIDDEN);

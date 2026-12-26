@@ -72,16 +72,16 @@ esphome run ha-xs01.yaml
 确保 HA 有 `weather.xxx` 实体，修改 `packages/weather.yaml` 中的 `entity_id`。
 
 ### 留言板/日程使用
-烧录后 HA 自动生成两个服务：
-- `esphome.ha_xs01_control_panel_show_message` - 发送留言
-- `esphome.ha_xs01_control_panel_show_schedule` - 发送日程
+烧录后 HA 自动生成两个服务，只需要 `content`（内容）一个参数，标题与颜色由固件自动处理：
+- `esphome.ha_xs01_control_panel_show_message` - 发送留言（data: `content`）
+- `esphome.ha_xs01_control_panel_show_schedule` - 发送日程（data: `content`）
 
-**手机 HA App 完美交互**：
-1. HA 添加 `input_text.ha_xs01_message` 和 `input_text.ha_xs01_schedule`
-2. 仪表盘放两个 Mushroom 卡片绑定服务调用
-3. 手机点击卡片 → 输入内容 → 设备屏幕立即弹出彩色卡片
+**手机 HA App 交互**：
+1. HA 添加辅助元素 `input_text.xs01_msg_content`（中控留言内容，最大 120 字）
+2. `scripts.yaml` 添加脚本（如 `xs01_publish_message`）：读取 input_text → 调用上面的服务 → 清空 input_text
+3. 仪表盘放一个输入框 + 两个按钮分别执行两个脚本
 
-详见 `packages/script.yaml` 完整配置示例。
+设备端各保留最近 5 条记录（NVS 掉电不丢），点击主界面「消息」卡片可查看历史并按时间点开大卡片。
 
 ## 目录结构
 

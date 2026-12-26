@@ -57,29 +57,23 @@ logger:
 
 # 局域网内使用，不加密
 # 留言 / 日程：由 HA 自动化调用
-#   esphome.ha_xs01_control_panel_show_message  (title 可选, content 必填, color 可选 "#RRGGBB")
-#   esphome.ha_xs01_control_panel_show_schedule (title 可选, content 必填, color 可选 "#RRGGBB")
+#   esphome.ha_xs01_control_panel_show_message  (content 必填，只显示内容)
+#   esphome.ha_xs01_control_panel_show_schedule (content 必填，只显示内容)
 api:
   reboot_timeout: 0s
   actions:
     - action: show_message
       variables:
-        title:
-          type: string
-          default: "家庭留言"
         content:
           type: string
           required: true
-        color:
-          type: string
-          default: ""
       then:
         - lambda: |-
             mb::load();
             std::string t;
             auto now = id(panel_time).now();
             if (now.is_valid()) t = now.strftime("%Y-%m-%d %H:%M");
-            mb::add('m', title, content, color, t);
+            mb::add('m', content, t);
         - script.execute: refresh_ui
         - script.execute:
             id: show_card
@@ -87,22 +81,16 @@ api:
 
     - action: show_schedule
       variables:
-        title:
-          type: string
-          default: "日程提醒"
         content:
           type: string
           required: true
-        color:
-          type: string
-          default: ""
       then:
         - lambda: |-
             mb::load();
             std::string t;
             auto now = id(panel_time).now();
             if (now.is_valid()) t = now.strftime("%Y-%m-%d %H:%M");
-            mb::add('s', title, content, color, t);
+            mb::add('s', content, t);
         - script.execute: refresh_ui
         - script.execute:
             id: show_card
@@ -139,6 +127,9 @@ globals:
   - id: va_pending_mic
     type: bool
     initial_value: "false"
+  - id: va_phase
+    type: int
+    initial_value: "0"
 
 captive_portal:
 

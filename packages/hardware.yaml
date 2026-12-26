@@ -42,12 +42,13 @@ switch:
     on_state:
       - lambda: |-
           if (!id(switch1_icon)) return;
-          lv_obj_set_style_text_color(id(switch1_icon), lv_color_hex(x ? 0x66BB6A : 0x7C7C7C), 0);
-          lv_obj_set_style_text_color(id(switch1_title), lv_color_hex(x ? 0xFFFFFF : 0xD0D0D0), 0);
+          // 开启色：暖黄光 LED（约 3000K），替代原来的绿色
+          lv_obj_set_style_text_color(id(switch1_icon), lv_color_hex(x ? 0xFFC266 : 0x7C7C7C), 0);
+          lv_obj_set_style_text_color(id(switch1_title), lv_color_hex(x ? 0xFFF3DC : 0xD0D0D0), 0);
           lv_label_set_text(id(switch1_state), x ? "已开启" : "已关闭");
-          lv_obj_set_style_text_color(id(switch1_state), lv_color_hex(x ? 0x66BB6A : 0x888888), 0);
-          lv_obj_set_style_bg_color(id(switch1_dot), lv_color_hex(x ? 0x66BB6A : 0x888888), 0);
-          lv_obj_set_style_bg_color(id(switch1_card), lv_color_hex(x ? 0x263529 : 0x282828), 0);
+          lv_obj_set_style_text_color(id(switch1_state), lv_color_hex(x ? 0xFFC266 : 0x888888), 0);
+          lv_obj_set_style_bg_color(id(switch1_dot), lv_color_hex(x ? 0xFFC266 : 0x888888), 0);
+          lv_obj_set_style_bg_color(id(switch1_card), lv_color_hex(x ? 0x2E281A : 0x282828), 0);
           lv_obj_set_style_border_width(id(switch1_card), x ? 2 : 0, 0);
   - platform: gpio
     id: relay2
@@ -57,12 +58,13 @@ switch:
     on_state:
       - lambda: |-
           if (!id(switch2_icon)) return;
-          lv_obj_set_style_text_color(id(switch2_icon), lv_color_hex(x ? 0x66BB6A : 0x7C7C7C), 0);
-          lv_obj_set_style_text_color(id(switch2_title), lv_color_hex(x ? 0xFFFFFF : 0xD0D0D0), 0);
+          // 开启色：暖黄光 LED（约 3000K），替代原来的绿色
+          lv_obj_set_style_text_color(id(switch2_icon), lv_color_hex(x ? 0xFFC266 : 0x7C7C7C), 0);
+          lv_obj_set_style_text_color(id(switch2_title), lv_color_hex(x ? 0xFFF3DC : 0xD0D0D0), 0);
           lv_label_set_text(id(switch2_state), x ? "已开启" : "已关闭");
-          lv_obj_set_style_text_color(id(switch2_state), lv_color_hex(x ? 0x66BB6A : 0x888888), 0);
-          lv_obj_set_style_bg_color(id(switch2_dot), lv_color_hex(x ? 0x66BB6A : 0x888888), 0);
-          lv_obj_set_style_bg_color(id(switch2_card), lv_color_hex(x ? 0x263529 : 0x282828), 0);
+          lv_obj_set_style_text_color(id(switch2_state), lv_color_hex(x ? 0xFFC266 : 0x888888), 0);
+          lv_obj_set_style_bg_color(id(switch2_dot), lv_color_hex(x ? 0xFFC266 : 0x888888), 0);
+          lv_obj_set_style_bg_color(id(switch2_card), lv_color_hex(x ? 0x2E281A : 0x282828), 0);
           lv_obj_set_style_border_width(id(switch2_card), x ? 2 : 0, 0);
 
 display:

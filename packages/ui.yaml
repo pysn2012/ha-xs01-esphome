@@ -204,7 +204,7 @@ lvgl:
             height: 216
             radius: 24
             border_width: 0
-            border_color: 0x4CAF50
+            border_color: 0xFFC266
             pad_all: 0
             bg_color: 0x282828
             bg_opa: COVER
@@ -261,7 +261,7 @@ lvgl:
             height: 216
             radius: 24
             border_width: 0
-            border_color: 0x4CAF50
+            border_color: 0xFFC266
             pad_all: 0
             bg_color: 0x282828
             bg_opa: COVER
@@ -378,15 +378,6 @@ lvgl:
                   shadow_width: 0
                   scrollable: false
                   widgets:
-                    - obj:
-                        id: modal_accent
-                        x: 40
-                        y: 0
-                        width: 520
-                        height: 6
-                        radius: 3
-                        bg_color: 0x4FC3F7
-                        bg_opa: COVER
                     - label:
                         id: modal_type_icon
                         x: 32
@@ -395,14 +386,6 @@ lvgl:
                         text: "\U000F017A"
                         text_font: font_icons_32
                         text_color: 0x4FC3F7
-                    - label:
-                        id: modal_title
-                        x: 78
-                        y: 32
-                        align: TOP_LEFT
-                        text: "家庭留言"
-                        text_font: font_ui
-                        text_color: 0xFFFFFF
                     - button:
                         id: modal_close_btn
                         align: TOP_RIGHT
@@ -452,14 +435,6 @@ lvgl:
                         text: ""
                         text_font: font_ui
                         text_color: 0x888888
-                    - label:
-                        id: modal_type_text
-                        align: BOTTOM_RIGHT
-                        x: -32
-                        y: -26
-                        text: "留言"
-                        text_font: font_ui
-                        text_color: 0x4FC3F7
 
         # ===== 消息历史列表遮罩 =====
         - obj:
